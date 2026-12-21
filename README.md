@@ -9,7 +9,8 @@ A lightweight Manifest V3 Chrome extension that lets you switch between predefin
 - **Automatic Serialization:** Non-string values (objects, arrays, booleans, numbers) are automatically serialized with `JSON.stringify()` when written to `localStorage`.
 - **Clean Slate Option:** Toggle whether to clear existing `localStorage` before applying a preset.
 - **Custom JSON Import:** Load an external JSON config file directly from the popup or reset back to the bundled `presets.json`.
-- **Minimal Permissions:** Uses `activeTab`, `scripting`, and `storage` so it only accesses the page when you click **Apply to Active Tab**.
+- **Configurable Preset Path:** Point the extension at a JSON file on disk or a URL; it is re-read each time the popup opens.
+- **Minimal Permissions:** Uses `activeTab`, `scripting`, and `storage` so it only accesses the page when you click **Apply to Active Tab**. `file:///*` access is used only to read your preset file, and web origins are requested only when you choose a URL.
 
 ## Project Structure
 
@@ -77,10 +78,17 @@ Your `presets.json` (or any imported `.json` file) should include `name`, `versi
 5. Click **Apply to Active Tab**.
 6. Refresh the page if your web app needs to re-read `localStorage` on load.
 
+### Choosing the Preset File Path
+
+- Enter an absolute path (e.g. `/Users/me/presets.json`) or a `file://` / `http(s)://` URL in **Preset File Path** and click **Load** (or press Enter).
+- The path is remembered and the file is **re-read every time the popup opens**, so edits to the file are picked up automatically.
+- For local paths, enable **Allow access to file URLs** for LSD Switch on `chrome://extensions` (open the extension's **Details** page).
+- For `http(s)` URLs, Chrome asks for permission to access that site the first time.
+
 ### Using a Custom JSON File
 
-- Click **Import custom JSON** in the popup footer to load a different `.json` config file (stored locally via `chrome.storage.local`).
-- Click **Reset to bundled** at any time to revert to the default `presets.json` in the extension folder.
+- Click **Import custom JSON** in the popup footer to load a different `.json` config file. This stores a one-time snapshot via `chrome.storage.local`; later edits to the file are not picked up. Use **Preset File Path** for that.
+- Click **Reset to bundled** at any time to clear the saved path or import and go back to the default `presets.json` in the extension folder.
 
 ## Limitations
 
