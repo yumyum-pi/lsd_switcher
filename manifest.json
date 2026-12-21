@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "LSD Switch — Local Storage Defaults",
+  "short_name": "LSD_SWITCH",
+  "version": "1.0.0",
+  "description": "Select and apply predefined localStorage key-value pairs from a versioned JSON file.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LSD Switch — Local Storage Defaults"
+  }
+}

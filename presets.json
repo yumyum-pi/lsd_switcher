@@ -1,0 +1,29 @@
+{
+  "name": "App LocalStorage Config",
+  "version": "1.0.0",
+  "presets": {
+    "Admin (Dark Theme)": {
+      "role": "admin",
+      "theme": "dark",
+      "onboardingComplete": true,
+      "flags": {
+        "betaSidebar": true,
+        "verboseLogging": true
+      }
+    },
+    "Standard User (Light Theme)": {
+      "role": "user",
+      "theme": "light",
+      "onboardingComplete": true,
+      "flags": {
+        "betaSidebar": false,
+        "verboseLogging": false
+      }
+    },
+    "Fresh Guest": {
+      "role": "guest",
+      "theme": "system",
+      "onboardingComplete": false
+    }
+  }
+}

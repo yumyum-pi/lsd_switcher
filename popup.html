@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LSD Switch — Local Storage Defaults</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      width: 340px;
+      margin: 0;
+      padding: 14px;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .brand-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: #111827;
+      color: #f9fafb;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .config-name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .version-badge {
+      font-size: 11px;
+      background: #e5e7eb;
+      color: #374151;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #4b5563;
+    }
+    select, button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    select {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    pre {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      max-height: 160px;
+      overflow: auto;
+      margin: 0 0 10px 0;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      color: #374151;
+    }
+    .checkbox-row input {
+      margin: 0;
+    }
+    button.primary {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover {
+      background: #1d4ed8;
+    }
+    .footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .import-label {
+      color: #2563eb;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    #status {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+      color: #059669;
+      font-weight: 500;
+    }
+    #status.error {
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <span class="brand-badge">LSD_SWITCH</span>
+    <span class="brand-sub">Local Storage Defaults</span>
+  </div>
+
+  <div class="header">
+    <span class="config-name" id="configName">Loading...</span>
+    <span class="version-badge" id="configVersion">v0.0.0</span>
+  </div>
+
+  <label for="presetSelect">Choose Preset</label>
+  <select id="presetSelect"></select>
+
+  <label>Keys to Apply</label>
+  <pre id="preview">{}</pre>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="clearFirst" />
+    Clear existing localStorage before applying
+  </label>
+
+  <button class="primary" id="applyBtn">Apply to Active Tab</button>
+  <div id="status"></div>
+
+  <div class="footer">
+    <label class="import-label" for="fileInput">Import custom JSON</label>
+    <input type="file" id="fileInput" accept=".json" hidden />
+    <span class="import-label" id="resetBtn">Reset to bundled</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
