@@ -6,7 +6,6 @@
   "description": "Select and apply predefined localStorage key-value pairs from a versioned JSON file.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["file:///*"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "LSD Switch — Local Storage Defaults"

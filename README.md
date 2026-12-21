@@ -5,13 +5,13 @@ A lightweight Manifest V3 Chrome extension that lets you switch between predefin
 ## Features
 
 - **Versioned JSON Config:** Define a config `name`, `version`, and multiple named presets in a single JSON file.
-- **Live Preview:** Inspect the exact key-value pairs before injecting them into the active tab.
-- **Automatic Serialization:** Non-string values (objects, arrays, booleans, numbers) are automatically serialized with `JSON.stringify()` when written to `localStorage`.
-- **Clean Slate Option:** Toggle whether to clear existing `localStorage` before applying a preset.
-- **Custom JSON Import:** Load an external JSON config file directly from the popup or reset back to the bundled `presets.json`.
-- **Configurable Preset Path:** Point the extension at a JSON file on disk or a URL; it is re-read each time the popup opens.
-- **Save Page State as a Preset:** Read the active tab's `localStorage`, choose which keys to keep, name the preset (new or existing), and write it back into the loaded preset file.
-- **Minimal Permissions:** Uses `activeTab`, `scripting`, and `storage` so it only accesses the page when you click **Apply to Active Tab**. `file:///*` access is used only to read your preset file, and web origins are requested only when you choose a URL.
+- **Pick Your Preset File:** Choose a JSON file with **Choose file…**. It is re-read every time the popup opens, and saved presets are written straight into it.
+- **Apply Presets:** Preview a preset's keys and values in a table, then apply them to the active tab. You can clear the page's existing `localStorage` first and reload the page afterwards.
+- **Save Page State as a Preset:** Read the active tab's `localStorage`, choose which keys to keep, and save them as a new preset or replace an existing one.
+- **Delete Presets:** Remove a preset with a two-click confirm.
+- **Remembers Your Choices:** The last tab, the selected preset and the apply options are kept between popup openings.
+- **Automatic Serialization:** Non-string values (objects, arrays, booleans, numbers) are written to `localStorage` with `JSON.stringify()`.
+- **Minimal Permissions:** Uses `activeTab`, `scripting`, and `storage`, so it only touches a page when you apply or save. `file:///*` access is used only to read your preset file.
 
 ## Project Structure
 
@@ -72,36 +72,43 @@ Your `presets.json` (or any imported `.json` file) should include `name`, `versi
 
 ## Usage
 
-1. Navigate to the website where you want to update `localStorage`.
-2. Click the **LSD_SWITCH** extension icon in the toolbar.
-3. Choose a preset from the **Choose Preset** dropdown and review the **Keys to Apply** preview.
-4. Optionally check **Clear existing localStorage before applying**.
-5. Click **Apply to Active Tab**.
-6. Refresh the page if your web app needs to re-read `localStorage` on load.
+The popup has a **preset file card** at the top and two tabs: **Apply preset** and **Save from page**.
 
-### Choosing the Preset File Path
+### Choosing the Preset File
 
-- Enter an absolute path (e.g. `/Users/me/presets.json`) or a `file://` / `http(s)://` URL in **Preset File Path** and click **Load** (or press Enter).
-- The path is remembered and the file is **re-read every time the popup opens**, so edits to the file are picked up automatically.
-- For local paths, enable **Allow access to file URLs** for LSD Switch on `chrome://extensions` (open the extension's **Details** page).
-- For `http(s)` URLs, Chrome asks for permission to access that site the first time.
+1. Click **Choose file…** (or **Change…**) in the file card and pick a `.json` file, just like a file upload. Its presets load right away.
+2. The card then asks for the file's **full path**. Paste it and click **Use path**. On a Mac, select the file in Finder and press **⌥⌘C** to copy its path. This needs **Allow access to file URLs**; if it's off, the card shows an **Open settings** button that takes you to the switch.
+3. From then on the file is read through its path every time the popup opens. Edits to the file show up automatically, and you never need to reconnect.
 
-### Using a Custom JSON File
+Why the path step: browsers never tell an extension where a picked file is, and Chrome forgets access to a picked file whenever the popup closes. Reading through the path doesn't expire. The picked file is still used for saving and deleting, so after reopening the popup Chrome may ask once for permission when you save.
 
-- Click **Import custom JSON** in the popup footer to load a different `.json` config file. This stores a one-time snapshot via `chrome.storage.local`; later edits to the file are not picked up. Use **Preset File Path** for that.
-- Click **Reset to bundled** at any time to clear the saved path or import and go back to the default `presets.json` in the extension folder.
+If you skip the path step, the picked file still works, but the card shows **Reconnect** whenever Chrome has dropped access.
+- Until you choose a file, the built-in `presets.json` is used. It is marked **Built-in** and is read-only.
+- **More options** in the card has other ways to load presets:
+  - **Load from a file path:** type an absolute path (e.g. `/Users/me/presets.json`) or a `file://` URL and click **Load** (or press Enter). This also needs **Allow access to file URLs**. The first save or delete asks you to select the same file once, so the browser can grant write access.
+  - **Import a copy…:** stores a copy of a file inside the extension (marked **Copy**). Later edits to the original file are not picked up.
+  - **Reset to bundled presets:** goes back to the built-in `presets.json`.
 
-### Saving the Active Tab's localStorage to a Preset
+### Applying a Preset
 
-1. Open **Save Active Tab's localStorage to Preset** in the popup. The page's keys are listed with their current values.
-2. Pick the keys to save: tick them individually, use **Filter keys…**, or use **All** / **None** (these apply to the filtered keys). **Reload** reads the page again.
-3. Enter a **Preset Name**. A new name adds a preset. Picking an existing name from the suggestions overwrites it and pre-selects that preset's keys.
-4. Click **Save**. Where it is written depends on the current source:
-   - **Local Preset File Path:** written into that file. The first save asks you to select the file once. It must be the same file, so the browser can grant write access. After that, saves go straight to it.
-   - **Imported snapshot:** the stored snapshot is updated.
-   - **Bundled `presets.json` or an `http(s)` URL:** read-only, so an updated copy is downloaded instead.
+1. Open the website whose `localStorage` you want to change, then click the **LSD_SWITCH** icon.
+2. On **Apply preset**, choose a **Preset** and check its **Values**.
+3. Optionally tick **Clear the page's existing localStorage first** and/or **Reload the page after applying**.
+4. Click **Apply to this tab**.
+
+### Saving the Page's localStorage as a Preset
+
+1. Switch to **Save from page**. The page's keys are listed with their current values.
+2. Enter a **Preset name**. A new name creates a preset. Picking an existing name from the suggestions replaces that preset and pre-selects the keys it already has. The hint under the field tells you which will happen.
+3. Choose the keys: tick them individually, or use **Filter keys…** together with **All** / **None** (these apply to the filtered keys). **Refresh** reads the page again.
+4. Click the save button (or press Enter in the name field). It shows how many keys will be saved and whether it creates or replaces a preset. The line under it shows where the preset will be written.
 
 Values that are valid JSON (objects, arrays, numbers, booleans) are stored as JSON in the file and everything else as strings, so **Apply** writes back exactly the same `localStorage` values. Other fields in the file (`name`, `version`, other presets) are kept. A single-set file (`"localStorage"` / `"values"`) is converted to the `"presets"` format.
+
+### Deleting a Preset
+
+- On **Apply preset**, choose the preset and click the trash button. It turns red and shows **Delete?**. Click it again within 3 seconds to remove the preset.
+- Only that preset is removed; the rest of the file is left as-is. Saving and deleting are disabled for the built-in presets.
 
 ## Limitations
 
