@@ -157,6 +157,105 @@
     #status.error {
       color: #dc2626;
     }
+    .save-section {
+      margin-top: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .save-section summary {
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .save-body {
+      padding: 0 10px 10px;
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .links {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .links button {
+      width: auto;
+      padding: 0;
+      border: none;
+      background: none;
+      color: #2563eb;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .text-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .key-list {
+      max-height: 150px;
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      margin: 0;
+      font-size: 11px;
+      font-weight: 400;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+    }
+    .key-row[hidden] {
+      display: none;
+    }
+    .key-row input {
+      margin: 0;
+      flex: none;
+    }
+    .key-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #111827;
+      flex: none;
+      max-width: 45%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .key-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #9ca3af;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .key-empty {
+      padding: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+    button.primary:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    .save-body .source {
+      margin: 6px 0 0;
+    }
   </style>
 </head>
 <body>
@@ -190,6 +289,30 @@
 
   <button class="primary" id="applyBtn">Apply to Active Tab</button>
   <div id="status"></div>
+
+  <details class="save-section" id="saveSection">
+    <summary>Save Active Tab's localStorage to Preset</summary>
+    <div class="save-body">
+      <div class="row-between">
+        <label>Keys to Save <span id="keyCount"></span></label>
+        <span class="links">
+          <button type="button" id="selectAll">All</button> ·
+          <button type="button" id="selectNone">None</button> ·
+          <button type="button" id="reloadKeys">Reload</button>
+        </span>
+      </div>
+      <input type="text" class="text-input" id="keyFilter" placeholder="Filter keys…" spellcheck="false" />
+      <div class="key-list" id="keyList"></div>
+
+      <label for="presetNameInput">Preset Name</label>
+      <input type="text" class="text-input" id="presetNameInput" list="presetNames"
+             placeholder="New name, or pick one to overwrite" spellcheck="false" />
+      <datalist id="presetNames"></datalist>
+
+      <button class="primary" id="saveBtn" disabled>Save as New Preset</button>
+      <div class="source" id="saveTarget"></div>
+    </div>
+  </details>
 
   <div class="footer">
     <label class="import-label" for="fileInput">Import custom JSON</label>

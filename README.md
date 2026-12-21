@@ -10,6 +10,7 @@ A lightweight Manifest V3 Chrome extension that lets you switch between predefin
 - **Clean Slate Option:** Toggle whether to clear existing `localStorage` before applying a preset.
 - **Custom JSON Import:** Load an external JSON config file directly from the popup or reset back to the bundled `presets.json`.
 - **Configurable Preset Path:** Point the extension at a JSON file on disk or a URL; it is re-read each time the popup opens.
+- **Save Page State as a Preset:** Read the active tab's `localStorage`, choose which keys to keep, name the preset (new or existing), and write it back into the loaded preset file.
 - **Minimal Permissions:** Uses `activeTab`, `scripting`, and `storage` so it only accesses the page when you click **Apply to Active Tab**. `file:///*` access is used only to read your preset file, and web origins are requested only when you choose a URL.
 
 ## Project Structure
@@ -89,6 +90,18 @@ Your `presets.json` (or any imported `.json` file) should include `name`, `versi
 
 - Click **Import custom JSON** in the popup footer to load a different `.json` config file. This stores a one-time snapshot via `chrome.storage.local`; later edits to the file are not picked up. Use **Preset File Path** for that.
 - Click **Reset to bundled** at any time to clear the saved path or import and go back to the default `presets.json` in the extension folder.
+
+### Saving the Active Tab's localStorage to a Preset
+
+1. Open **Save Active Tab's localStorage to Preset** in the popup. The page's keys are listed with their current values.
+2. Pick the keys to save: tick them individually, use **Filter keys…**, or use **All** / **None** (these apply to the filtered keys). **Reload** reads the page again.
+3. Enter a **Preset Name**. A new name adds a preset. Picking an existing name from the suggestions overwrites it and pre-selects that preset's keys.
+4. Click **Save**. Where it is written depends on the current source:
+   - **Local Preset File Path:** written into that file. The first save asks you to select the file once. It must be the same file, so the browser can grant write access. After that, saves go straight to it.
+   - **Imported snapshot:** the stored snapshot is updated.
+   - **Bundled `presets.json` or an `http(s)` URL:** read-only, so an updated copy is downloaded instead.
+
+Values that are valid JSON (objects, arrays, numbers, booleans) are stored as JSON in the file and everything else as strings, so **Apply** writes back exactly the same `localStorage` values. Other fields in the file (`name`, `version`, other presets) are kept. A single-set file (`"localStorage"` / `"values"`) is converted to the `"presets"` format.
 
 ## Limitations
 
