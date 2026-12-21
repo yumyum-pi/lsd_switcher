@@ -119,7 +119,7 @@ function normalizeConfig(raw) {
   }
 
   return {
-    name: raw.name || "LSD Switch Config",
+    name: raw.name || "LSD Switcher Config",
     version: raw.version || "1.0.0",
     presets
   };
@@ -288,7 +288,7 @@ async function ensureFileAccess() {
   );
   fileAccessNotice.hidden = allowed;
   if (!allowed) {
-    throw new Error('“Allow access to file URLs” is off for LSD Switch.');
+    throw new Error('“Allow access to file URLs” is off for LSD Switcher.');
   }
 }
 

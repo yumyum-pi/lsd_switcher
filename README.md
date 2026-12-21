@@ -1,4 +1,4 @@
-# LSD Switch — Local Storage Defaults (`LSD_SWITCH`)
+# LSD Switcher — Local Storage Data Switcher
 
 A lightweight Manifest V3 Chrome extension that lets you switch between predefined `localStorage` key-value presets using a versioned JSON file.
 
@@ -68,7 +68,7 @@ Your `presets.json` (or any imported `.json` file) should include `name`, `versi
 2. Open Chrome and navigate to `chrome://extensions`.
 3. Enable **Developer mode** using the toggle in the top-right corner.
 4. Click **Load unpacked** and select the `lsd-switch` folder.
-5. *(Optional)* Pin **LSD Switch** to your toolbar for quick access.
+5. *(Optional)* Pin **LSD Switcher** to your toolbar for quick access.
 
 ## Usage
 
@@ -91,7 +91,7 @@ If you skip the path step, the picked file still works, but the card shows **Rec
 
 ### Applying a Preset
 
-1. Open the website whose `localStorage` you want to change, then click the **LSD_SWITCH** icon.
+1. Open the website whose `localStorage` you want to change, then click the **LSD Switcher** icon.
 2. On **Apply preset**, choose a **Preset** and check its **Values**.
 3. Optionally tick **Clear the page's existing localStorage first** and/or **Reload the page after applying**.
 4. Click **Apply to this tab**.
