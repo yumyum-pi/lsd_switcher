@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "LSD Switch — Local Storage Defaults",
-  "short_name": "LSD_SWITCH",
+  "name": "LSD Switcher — Local Storage Data Switcher",
+  "short_name": "LSD Switcher",
   "version": "1.0.0",
   "description": "Select and apply predefined localStorage key-value pairs from a versioned JSON file.",
   "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["file:///*"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "LSD Switch — Local Storage Defaults"
+    "default_title": "LSD Switcher — Local Storage Data Switcher"
   }
 }

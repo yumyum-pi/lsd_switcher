@@ -2,162 +2,497 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>LSD Switch — Local Storage Defaults</title>
+  <title>LSD Switcher — Local Storage Data Switcher</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      width: 340px;
-      margin: 0;
-      padding: 14px;
-      color: #1f2937;
-      background: #f9fafb;
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --on-accent: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color-scheme: light;
     }
+
+    * { box-sizing: border-box; }
+    body {
+      font: 13px/1.4 system-ui, -apple-system, sans-serif;
+      width: 360px;
+      margin: 0;
+      padding: 12px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* --- Header --------------------------------------------------------- */
     .brand {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
+      gap: 8px;
       margin-bottom: 10px;
-      border-bottom: 1px solid #e5e7eb;
     }
     .brand-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.04em;
-      background: #111827;
-      color: #f9fafb;
-      padding: 3px 8px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 2px 7px;
       border-radius: 5px;
     }
-    .brand-sub {
-      font-size: 11px;
-      color: #6b7280;
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    /* --- Source card ------------------------------------------------------ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
     }
-    .header {
+    .source-main {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-    }
-    .config-name {
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .version-badge {
-      font-size: 11px;
-      background: #e5e7eb;
-      color: #374151;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      margin-bottom: 4px;
-      color: #4b5563;
-    }
-    select, button {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      box-sizing: border-box;
-    }
-    select {
-      border: 1px solid #d1d5db;
-      background: #fff;
-      margin-bottom: 10px;
-    }
-    pre {
-      background: #111827;
-      color: #e5e7eb;
+      gap: 10px;
       padding: 10px;
+    }
+    .source-icon {
+      flex: none;
+      width: 30px;
+      height: 30px;
       border-radius: 6px;
-      font-size: 11px;
-      max-height: 160px;
-      overflow: auto;
-      margin: 0 0 10px 0;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
-    .checkbox-row {
+    .source-text { flex: 1; min-width: 0; }
+    .source-name {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      margin-bottom: 12px;
-      color: #374151;
-    }
-    .checkbox-row input {
-      margin: 0;
-    }
-    button.primary {
-      background: #2563eb;
-      color: #fff;
-      border: none;
+      gap: 4px;
       font-weight: 600;
-      cursor: pointer;
     }
-    button.primary:hover {
-      background: #1d4ed8;
+    .source-name-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .footer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #e5e7eb;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .source-name .tag { flex: none; margin-left: 2px; }
+    .source-meta {
       font-size: 11px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
     }
-    .import-label {
-      color: #2563eb;
-      cursor: pointer;
-      text-decoration: underline;
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-left: 4px;
+      vertical-align: 1px;
     }
-    #status {
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 10px 10px;
+      padding: 7px 9px;
       font-size: 12px;
-      margin-top: 8px;
-      min-height: 16px;
-      color: #059669;
-      font-weight: 500;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
     }
-    #status.error {
-      color: #dc2626;
+    .notice span { flex: 1; }
+    .notice-col { flex-direction: column; align-items: stretch; gap: 6px; }
+    .notice .hint { margin: 0; color: inherit; opacity: 0.85; }
+    .more {
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .more summary {
+      cursor: pointer;
+      padding: 6px 10px;
+      color: var(--muted);
+      list-style: none;
+      user-select: none;
+    }
+    .more summary::-webkit-details-marker { display: none; }
+    .more summary::before { content: "▸ "; }
+    .more[open] summary::before { content: "▾ "; }
+    .more-body { padding: 2px 10px 10px; }
+    .hint { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
+    .more-links {
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* --- Controls --------------------------------------------------------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-icon { padding: 6px 8px; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
+    .btn-danger.armed {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: var(--on-accent);
+    }
+    .link {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .link:hover { text-decoration: underline; }
+    .link-muted { color: var(--muted); }
+
+    .field { margin-bottom: 12px; }
+    .label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .label .count { font-weight: 400; color: var(--muted); }
+    .input, select {
+      width: 100%;
+      padding: 7px 9px;
+      font-size: 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .input.mono { font-family: var(--mono); font-size: 12px; }
+    .row { display: flex; gap: 6px; }
+    .row > .input, .row > select { flex: 1; min-width: 0; }
+
+    /* --- Tabs ------------------------------------------------------------- */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 3px;
+      margin: 12px 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .tab {
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+
+    /* --- Apply panel ------------------------------------------------------ */
+    .kv {
+      max-height: 168px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .kv table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .kv td {
+      padding: 5px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+    .kv tr:last-child td { border-bottom: none; }
+    .kv td:first-child { width: 42%; color: var(--text); }
+    .kv td:last-child { color: var(--muted); }
+    .empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .options {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .check input { margin: 0; }
+
+    /* --- Save panel ------------------------------------------------------- */
+    .name-hint { font-size: 11px; margin-top: 4px; color: var(--muted); }
+    .name-hint.replace { color: var(--warn-text); }
+    .key-tools { display: flex; gap: 10px; font-size: 12px; }
+    .key-list {
+      max-height: 168px;
+      overflow: auto;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .key-row:last-child { border-bottom: none; }
+    .key-row:hover { background: var(--surface-2); }
+    .key-row input { margin: 0; flex: none; }
+    .key-name {
+      font-family: var(--mono);
+      flex: none;
+      max-width: 45%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .key-value {
+      font-family: var(--mono);
+      color: var(--muted);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .save-target {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .readonly {
+      margin: 0 0 12px;
+      flex-wrap: wrap;
+    }
+
+    /* --- Status ----------------------------------------------------------- */
+    .status {
+      margin-top: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+      background: var(--success-soft);
+      color: var(--success);
+      cursor: pointer;
+    }
+    .status.error {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
   </style>
 </head>
 <body>
-  <div class="brand">
-    <span class="brand-badge">LSD_SWITCH</span>
-    <span class="brand-sub">Local Storage Defaults</span>
+  <header class="brand">
+    <span class="brand-badge">LSD_SWITCHER</span>
+    <span class="brand-sub">Local Storage Data Switcher</span>
+  </header>
+
+  <!-- Where presets come from -->
+  <section class="card" aria-label="Preset file">
+    <div class="source-main">
+      <div class="source-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      </div>
+      <div class="source-text">
+        <div class="source-name" id="sourceName"><span class="source-name-text">Loading…</span></div>
+        <div class="source-meta" id="sourceMeta"></div>
+      </div>
+      <button type="button" class="btn" id="browseBtn" title="Choose a preset .json file">Choose file…</button>
+    </div>
+
+    <div class="notice" id="reconnectNotice" hidden>
+      <span>Chrome needs your OK to read this file again.</span>
+      <button type="button" class="btn" id="reconnectBtn">Reconnect</button>
+    </div>
+
+    <div class="notice notice-col" id="linkPathNotice" hidden>
+      <span>Add the full path to <b id="linkPathName"></b> so it loads by itself every time, without asking to reconnect.</span>
+      <div class="row">
+        <input type="text" class="input mono" id="linkPathInput" placeholder="/Users/me/presets.json" spellcheck="false" />
+        <button type="button" class="btn" id="linkPathBtn">Use path</button>
+      </div>
+      <span class="hint">Mac: select the file in Finder and press ⌥⌘C to copy its path.</span>
+    </div>
+
+    <div class="notice" id="fileAccessNotice" hidden>
+      <span>Turn on “Allow access to file URLs” for LSD Switcher so it can read the file.</span>
+      <button type="button" class="btn" id="openSettingsBtn">Open settings</button>
+    </div>
+
+    <details class="more" id="moreSources">
+      <summary>More options</summary>
+      <div class="more-body">
+        <label class="label" for="pathInput">Load from a file path</label>
+        <div class="row" style="margin-top: 4px">
+          <input type="text" class="input mono" id="pathInput" placeholder="/Users/me/presets.json" spellcheck="false" />
+          <button type="button" class="btn" id="loadPathBtn">Load</button>
+        </div>
+        <p class="hint">Requires “Allow access to file URLs” for this extension in chrome://extensions.</p>
+        <div class="more-links">
+          <label class="link" for="fileInput" title="Store a copy inside the extension; later edits to the file aren't picked up">Import a copy…</label>
+          <input type="file" id="fileInput" accept=".json,application/json" hidden />
+          <button type="button" class="link link-muted" id="resetBtn">Reset to bundled presets</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Mode switch -->
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" id="tabApply" aria-controls="panelApply" aria-selected="true">Apply preset</button>
+    <button type="button" class="tab" role="tab" id="tabSave" aria-controls="panelSave" aria-selected="false">Save from page</button>
   </div>
 
-  <div class="header">
-    <span class="config-name" id="configName">Loading...</span>
-    <span class="version-badge" id="configVersion">v0.0.0</span>
-  </div>
+  <!-- Apply a preset to the active tab -->
+  <section id="panelApply" role="tabpanel" aria-labelledby="tabApply">
+    <div id="applyEmpty" class="card empty" hidden>
+      <span id="applyEmptyText">No presets in this file yet.</span><br />
+      <button type="button" class="link" id="goSaveBtn">Save one from this page →</button>
+    </div>
 
-  <label for="presetSelect">Choose Preset</label>
-  <select id="presetSelect"></select>
+    <div id="applyBody">
+      <div class="field">
+        <div class="label-row">
+          <label class="label" for="presetSelect">Preset</label>
+        </div>
+        <div class="row">
+          <select id="presetSelect"></select>
+          <button type="button" class="btn btn-icon btn-danger" id="deletePresetBtn" aria-label="Delete preset" title="Delete this preset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            <span id="deleteLabel" hidden>Delete?</span>
+          </button>
+        </div>
+      </div>
 
-  <label>Keys to Apply</label>
-  <pre id="preview">{}</pre>
+      <div class="field">
+        <div class="label-row">
+          <span class="label">Values <span class="count" id="presetKeyCount"></span></span>
+        </div>
+        <div class="kv"><table><tbody id="previewBody"></tbody></table></div>
+      </div>
 
-  <label class="checkbox-row">
-    <input type="checkbox" id="clearFirst" />
-    Clear existing localStorage before applying
-  </label>
+      <div class="options">
+        <label class="check"><input type="checkbox" id="clearFirst" /> Clear the page's existing localStorage first</label>
+        <label class="check"><input type="checkbox" id="reloadAfter" /> Reload the page after applying</label>
+      </div>
 
-  <button class="primary" id="applyBtn">Apply to Active Tab</button>
-  <div id="status"></div>
+      <button type="button" class="btn btn-primary" id="applyBtn">Apply to this tab</button>
+    </div>
+  </section>
 
-  <div class="footer">
-    <label class="import-label" for="fileInput">Import custom JSON</label>
-    <input type="file" id="fileInput" accept=".json" hidden />
-    <span class="import-label" id="resetBtn">Reset to bundled</span>
-  </div>
+  <!-- Save the active tab's localStorage into a preset -->
+  <section id="panelSave" role="tabpanel" aria-labelledby="tabSave" hidden>
+    <div class="notice readonly" id="readOnlyNotice" hidden>
+      <span>The bundled presets are read-only. Choose your own file to save presets.</span>
+      <button type="button" class="btn" id="readOnlyBrowseBtn">Choose file…</button>
+    </div>
+
+    <div class="field">
+      <label class="label" for="presetNameInput">Preset name</label>
+      <input type="text" class="input" id="presetNameInput" list="presetNames" style="margin-top: 4px"
+             placeholder="e.g. Admin (Dark Theme)" spellcheck="false" autocomplete="off" />
+      <datalist id="presetNames"></datalist>
+      <div class="name-hint" id="nameHint">Type a new name, or pick an existing preset to replace it.</div>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <span class="label">Keys on this page <span class="count" id="keyCount"></span></span>
+        <span class="key-tools">
+          <button type="button" class="link" id="selectAll">All</button>
+          <button type="button" class="link" id="selectNone">None</button>
+          <button type="button" class="link" id="reloadKeys" title="Read the page again">Refresh</button>
+        </span>
+      </div>
+      <input type="search" class="input mono" id="keyFilter" placeholder="Filter keys…" spellcheck="false" />
+      <div class="key-list" id="keyList"></div>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="saveBtn" disabled>Save preset</button>
+    <div class="save-target" id="saveTarget"></div>
+  </section>
+
+  <div class="status" id="status" role="status" aria-live="polite" title="Click to dismiss" hidden></div>
 
   <script src="popup.js"></script>
 </body>
